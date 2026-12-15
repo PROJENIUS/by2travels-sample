@@ -18,7 +18,7 @@ function ScrollManager() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     const sections = [...document.querySelectorAll("main section")];
-    const items = [...document.querySelectorAll("main .section-head, main .pcard, main .offer-card, main .why__card, main .dest, main .dep, main .steps > li, main .visa-card, main .review, main .pkg-block, main .contact-card")];
+    const items = [...document.querySelectorAll("main .section-head, main .pcard, main .offer-card, main .why__card, main .dest, main .dep, main .steps > li, main .visa-card, main .review, main .pkg-block, main .contact-card, main .trip-builder__copy, main .trip-story-card")];
     const nodes = [...sections, ...items];
     const sectionEffects = ["rise", "left", "zoom", "right"];
     sections.forEach((node) => {
@@ -30,7 +30,7 @@ function ScrollManager() {
       node.setAttribute("data-scroll-item", "");
       node.setAttribute("data-scroll-index", String(index % 4));
       node.setAttribute("data-scroll-direction", "down");
-      const effect = node.matches(".offer-card, .dest, .dep") ? "side" : node.matches(".steps > li") ? "scale" : node.matches(".section-head, .review, .pkg-block, .contact-card, .visa-card") ? "fade" : "rise";
+      const effect = node.matches(".offer-card, .dest, .dep") ? "side" : node.matches(".steps > li, .trip-story-card") ? "scale" : node.matches(".section-head, .review, .pkg-block, .contact-card, .visa-card, .trip-builder__copy") ? "fade" : "rise";
       node.setAttribute("data-scroll-effect", effect);
       node.style.setProperty("--scroll-stagger", String(index % 4));
     });

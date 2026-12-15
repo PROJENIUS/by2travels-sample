@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { MapPin, CalendarDays, Users, Wallet, Search, Star, ShieldCheck, Headphones, BadgePercent, UserRound, Route, FileText, PlaneTakeoff, ArrowRight, Sparkles, Stamp, Utensils, Car, BedDouble } from "lucide-react";
+import { MapPin, CalendarDays, Users, Wallet, Search, Star, ShieldCheck, Headphones, BadgePercent, UserRound, Route, FileText, PlaneTakeoff, ArrowRight, Sparkles, Stamp, Utensils, Car, BedDouble, Compass, CircleCheck } from "lucide-react";
 import { PACKAGES, DESTINATIONS, TYPES, BUDGETS, STATS, VISAS, SITE, rupees, matchesType, waLink } from "../data.js";
 import { SectionHead, PackageCard, Rail, LeadForm, EmiCalculator, Reviews, Faq } from "../components/Blocks.jsx";
 import { WhatsAppIcon } from "../components/Contact.jsx";
@@ -154,6 +154,73 @@ function Destinations() {
   );
 }
 
+const TRIP_STORIES = [
+  {
+    place: "Vietnam",
+    days: "5 days to explore",
+    moments: [
+      ["Land in Hanoi", "Ease into the old quarter and local flavours."],
+      ["Cruise through Ha Long Bay", "Spend a day among limestone islands."],
+      ["Make room for your kind of trip", "Add Da Nang or slow down the pace."],
+    ],
+  },
+  {
+    place: "Kerala",
+    days: "5 days among hills and backwaters",
+    moments: [
+      ["Start in Kochi", "Settle in with heritage streets and local food."],
+      ["Take the scenic road to Munnar", "Tea gardens, mountain air and time to unwind."],
+      ["Drift through Alleppey", "Finish with a backwater stay shaped around you."],
+    ],
+  },
+  {
+    place: "Maldives",
+    days: "5 days by the water",
+    moments: [
+      ["Arrive by the lagoon", "Settle into island life and take it slow."],
+      ["Choose your kind of blue", "Add a snorkelling, sailing or beach day."],
+      ["Keep a day for nothing", "Make the stay, meals and pace your own."],
+    ],
+  },
+];
+
+function TripBuilder() {
+  const [selected, setSelected] = useState(0);
+  const trip = TRIP_STORIES[selected];
+  return (
+    <section className="trip-builder section" aria-labelledby="trip-builder-title">
+      <div className="wrap trip-builder__panel">
+        <div className="trip-builder__copy">
+          <span className="trip-builder__eyebrow"><Compass size={16} /> Custom holiday planning</span>
+          <h2 id="trip-builder-title">A little daydream.<br />A trip that feels like <em>you.</em></h2>
+          <p>Choose a destination to explore a sample itinerary. A By2 travel expert can tailor your holiday around your dates, budget and pace.</p>
+          <Link to={`/plan-my-trip?dest=${encodeURIComponent(trip.place)}`} className="trip-builder__cta">Build my perfect trip <ArrowRight size={18} /></Link>
+          <small className="trip-builder__support">Personalised holiday packages from Madurai and Chennai</small>
+        </div>
+        <div className="trip-story-card">
+          <div className="trip-story-card__top">
+            <span><Compass size={20} /> Your {trip.place} story</span>
+            <small>{trip.days}</small>
+          </div>
+          <div className="trip-story-card__tabs" role="tablist" aria-label="Choose a sample holiday destination">
+            {TRIP_STORIES.map((story, i) => <button key={story.place} type="button" role="tab" aria-selected={selected === i} className={selected === i ? "is-active" : ""} onClick={() => setSelected(i)}>{story.place}</button>)}
+          </div>
+          <ol className="trip-story-card__list" aria-live="polite" key={trip.place}>
+            {trip.moments.map(([title, detail], i) => (
+              <li key={`${trip.place}-${title}`}>
+                <span className="trip-story-card__number">0{i + 1}</span>
+                <span className="trip-story-card__moment"><strong>{title}</strong><small>{detail}</small></span>
+                <CircleCheck size={20} className="trip-story-card__check" aria-hidden="true" />
+              </li>
+            ))}
+          </ol>
+          <div className="trip-story-card__note"><Compass size={16} /> Sample itinerary, made flexible for you.</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Why() {
   const items = [
     { icon: UserRound, title: "A real expert, start to finish", text: "One dedicated planner on call and WhatsApp — never a chatbot." },
@@ -273,6 +340,7 @@ export default function Home() {
     <>
       <Hero />
       <Destinations />
+      <TripBuilder />
       <SpecialPicks />
       <Trending />
       <Why />
