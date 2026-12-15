@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MapPin, CalendarDays, Users, Wallet, Search, Star, ShieldCheck, Headphones, BadgePercent, UserRound, Route, FileText, PlaneTakeoff, ArrowRight, Sparkles, Stamp, Utensils, Car, BedDouble, Compass, CircleCheck } from "lucide-react";
 import { PACKAGES, DESTINATIONS, TYPES, BUDGETS, STATS, VISAS, SITE, rupees, matchesType, waLink } from "../data.js";
@@ -157,7 +157,8 @@ function Destinations() {
 const TRIP_STORIES = [
   {
     place: "Vietnam",
-    days: "5 days to explore",
+    days: "5 nights to discover",
+    image: "/img/pkg/vietnam.webp",
     moments: [
       ["Land in Hanoi", "Ease into the old quarter and local flavours."],
       ["Cruise through Ha Long Bay", "Spend a day among limestone islands."],
@@ -165,28 +166,46 @@ const TRIP_STORIES = [
     ],
   },
   {
-    place: "Kerala",
-    days: "5 days among hills and backwaters",
+    place: "Thailand",
+    days: "3 nights of city and island life",
+    image: "/img/pkg/thailand.webp",
     moments: [
-      ["Start in Kochi", "Settle in with heritage streets and local food."],
-      ["Take the scenic road to Munnar", "Tea gardens, mountain air and time to unwind."],
-      ["Drift through Alleppey", "Finish with a backwater stay shaped around you."],
+      ["Find your Bangkok rhythm", "Temples, street food and lively neighbourhoods."],
+      ["Take the coast at your pace", "Add a beach day or a boat trip from Pattaya."],
+      ["Make the days your own", "Mix city time, island views and a little downtime."],
     ],
   },
   {
     place: "Maldives",
-    days: "5 days by the water",
+    days: "3 nights by the water",
+    image: "/img/pkg/maldives.jpg",
     moments: [
       ["Arrive by the lagoon", "Settle into island life and take it slow."],
       ["Choose your kind of blue", "Add a snorkelling, sailing or beach day."],
       ["Keep a day for nothing", "Make the stay, meals and pace your own."],
     ],
   },
+  {
+    place: "Dubai",
+    days: "4 nights of city and desert",
+    image: "/img/pkg/dubai.jpeg",
+    moments: [
+      ["See the city from above", "Take in Dubai’s skyline and waterfront."],
+      ["Leave room for the desert", "Choose a desert experience that suits you."],
+      ["Add your own finishing touch", "Make time for beaches, markets or Abu Dhabi."],
+    ],
+  },
 ];
 
 function TripBuilder() {
   const [selected, setSelected] = useState(0);
+  const [paused, setPaused] = useState(false);
   const trip = TRIP_STORIES[selected];
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const timer = window.setInterval(() => setSelected((current) => (current + 1) % TRIP_STORIES.length), 3000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
   return (
     <section className="trip-builder section" aria-labelledby="trip-builder-title">
       <div className="wrap trip-builder__panel">
@@ -194,16 +213,17 @@ function TripBuilder() {
           <span className="trip-builder__eyebrow"><Compass size={16} /> Custom holiday planning</span>
           <h2 id="trip-builder-title">A little daydream.<br />A trip that feels like <em>you.</em></h2>
           <p>Choose a destination to explore a sample itinerary. A By2 travel expert can tailor your holiday around your dates, budget and pace.</p>
-          <Link to={`/plan-my-trip?dest=${encodeURIComponent(trip.place)}`} className="trip-builder__cta">Build my perfect trip <ArrowRight size={18} /></Link>
+          <Link to={`/plan-my-trip?dest=${encodeURIComponent(trip.place)}`} className="trip-builder__cta">Create my custom trip <ArrowRight size={18} /></Link>
           <small className="trip-builder__support">Personalised holiday packages from Madurai and Chennai</small>
         </div>
-        <div className="trip-story-card">
-          <div className="trip-story-card__top">
-            <span><Compass size={20} /> Your {trip.place} story</span>
-            <small>{trip.days}</small>
+        <div className="trip-story-card" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
+          <div className="trip-story-card__visual" key={`photo-${trip.place}`}>
+            <img src={trip.image} alt={`${trip.place} holiday destination`} loading="lazy" />
+            <span className="trip-story-card__visual-label">Popular holiday destination</span>
+            <span className="trip-story-card__visual-title"><strong>{trip.place}</strong><small>{trip.days}</small></span>
           </div>
-          <div className="trip-story-card__tabs" role="tablist" aria-label="Choose a sample holiday destination">
-            {TRIP_STORIES.map((story, i) => <button key={story.place} type="button" role="tab" aria-selected={selected === i} className={selected === i ? "is-active" : ""} onClick={() => setSelected(i)}>{story.place}</button>)}
+          <div className="trip-story-card__tabs" role="group" aria-label="Choose a sample holiday destination">
+            {TRIP_STORIES.map((story, i) => <button key={story.place} type="button" aria-pressed={selected === i} className={selected === i ? "is-active" : ""} onClick={() => setSelected(i)}>{story.place}</button>)}
           </div>
           <ol className="trip-story-card__list" aria-live="polite" key={trip.place}>
             {trip.moments.map(([title, detail], i) => (
