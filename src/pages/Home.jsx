@@ -12,13 +12,20 @@ const QUICK = [
   { label: "South India", to: "/holidays?type=south" },
   { label: "Flights included", to: "/holidays?q=Dubai" },
 ];
+const HERO_PHRASES = ["made around you.", "your own escape.", "planned with care."];
 
 function Hero() {
   const navigate = useNavigate();
+  const [phraseIndex, setPhraseIndex] = useState(0);
   const [q, setQ] = useState("");
   const [month, setMonth] = useState("");
   const [who, setWho] = useState("2 adults");
   const [budget, setBudget] = useState("any");
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const timer = window.setInterval(() => setPhraseIndex((current) => (current + 1) % HERO_PHRASES.length), 3500);
+    return () => window.clearInterval(timer);
+  }, []);
   const go = (e) => {
     e.preventDefault();
     const p = new URLSearchParams();
@@ -34,7 +41,7 @@ function Hero() {
       <div className="hero__shade" aria-hidden="true" />
       <div className="wrap hero__inner">
         <span className="hero__kicker">Custom domestic &amp; international holidays from Madurai and Chennai</span>
-        <h1 className="hero__title">Custom holiday packages,<br /><em>made around you.</em></h1>
+        <h1 className="hero__title" aria-label="Custom holiday packages, made around you"><span>Custom holiday packages,</span><br /><em><span key={phraseIndex} className="hero__typed" style={{ "--phrase-width": `${HERO_PHRASES[phraseIndex].length + 1}ch`, "--phrase-count": HERO_PHRASES[phraseIndex].length }} aria-hidden="true">{HERO_PHRASES[phraseIndex]}</span><span className="hero__caret" aria-hidden="true" /><span className="visually-hidden">made around you.</span></em></h1>
         <p className="hero__lead">Discover a holiday that fits your dates, budget and travel style. Our local experts plan every detail, from handpicked stays to on-trip support, with easy EMI options to help you travel sooner.</p>
 
         <form className="search" onSubmit={go} role="search">
